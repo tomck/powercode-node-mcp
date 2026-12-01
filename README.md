@@ -53,6 +53,7 @@ node scripts/gen-endpoints.mjs openapi.json src/endpoints.ts && npm run build
 | `POWERCODE_INSECURE_TLS` | Set to `1` to accept a self-signed certificate |
 | `POWERCODE_ENABLE_WRITES` | Set to `1` to expose the write tools (off by default) |
 | `POWERCODE_YOLO` | Set to `YOLO` to include writes and unlock the restricted `call_api` endpoints. See [Access levels](#access-levels). |
+| `POWERCODE_CACHE_DB` | Path to a SQLite file for the [local cache](#local-cache-opt-in) tools (off by default) |
 
 ## Triaging large ticket backlogs
 
@@ -68,6 +69,17 @@ Pass `compact: true` (the default for `get_tickets` with `all`) to strip HTML, d
 Use an early `startDay` to reach old tickets. `maxRows` (default 5000) caps a sweep as a safety limit; the result says if the cap was hit.
 
 The API has no way to fetch one ticket by ID, or to update or close a ticket. A resolved ticket can still show Status `Active`, so check the summary and logs too.
+
+## Local cache (opt-in)
+
+Set `POWERCODE_CACHE_DB` to a file path to add two tools that keep a local SQLite copy of your data and query it with SQL. The API pages slowly, has no way to fetch one ticket by ID, and splits fields across endpoints, so questions like "which sales leads became active customers" are one query against the copy instead of a fresh sweep.
+
+- `sync_cache` copies customers (in full each time) and tickets (incrementally, using `updatedSince`, after the first run). Pass `full: true` to re-copy every ticket, which is also the only way to drop tickets deleted in Powercode. Pass `logs: true` to copy every ticket log; the API only returns logs by date range, so this re-reads every ticket and is slow.
+- `query_cache` runs one read-only SQL statement. It opens the database read-only, so writes fail in SQLite itself. Results show when each table was last synced. Pass `path` to save the rows to a `.csv` or `.json` file instead of returning them.
+
+Tables: `tickets`, `ticket_logs`, `customers`, `customer_contacts` (one row per email and phone; `PhoneDigits` is the last 10 digits for matching) and `sync_log`. Descriptions and log text are stored as plain text.
+
+The cache holds customer names, contact details and ticket text. It's created with owner-only permissions (`0600`); keep it out of any git repository and backups you share. It needs Node 22.13 or newer. Without `POWERCODE_CACHE_DB`, these tools aren't registered and the server never touches the disk.
 
 ## Write tools (opt-in)
 

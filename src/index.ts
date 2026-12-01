@@ -142,7 +142,9 @@ type Row = Record<string, unknown>;
 const stripHtml = (s: unknown) =>
   typeof s === "string"
     ? s.replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<")
-        .replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#0?39;/g, "'").replace(/\s+/g, " ").trim()
+        .replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#0?39;/g, "'")
+        // Some bodies hold HTML that was escaped once more (&lt;br&gt;); drop the tags that decoding revealed.
+        .replace(/<\/?[a-zA-Z][^<>]*>/g, " ").replace(/\s+/g, " ").trim()
     : s;
 
 // Whole ticket rows carry HTML bodies and repeat the description in the first log. IdleTime is in seconds.
@@ -661,6 +663,13 @@ if (writesEnabled) {
     },
     annotations: write,
   }, (a) => pc("/customer/callLogs/callLogs", a, "POST"));
+}
+
+// Optional local SQLite cache (sync_cache, query_cache).
+if (process.env.POWERCODE_CACHE_DB) {
+  const { registerCacheTools } = await import("./cache.js");
+  registerCacheTools(server, process.env.POWERCODE_CACHE_DB, fetchAllPages, stripHtml);
+  console.error(`powercode-mcp cache: ${process.env.POWERCODE_CACHE_DB}`);
 }
 
 await server.connect(new StdioServerTransport());
