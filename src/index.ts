@@ -233,8 +233,17 @@ function extractRows(body: unknown): Row[] {
   return [];
 }
 
-const sweepTickets = (startDay: string, endDay: string, maxRows: number, refresh: boolean) =>
-  fetchAllPages("/tickets/ticketsByDate", { startDay, endDay }, maxRows, refresh);
+// ticketsByDate rows carry no customer ID (GeneralID and ContactID come back null), but /tickets/tickets
+// has CustomerID. Join it in by TicketID so sweeps and exports can link tickets to customers.
+async function sweepTickets(startDay: string, endDay: string, maxRows: number, refresh: boolean) {
+  const swept = await fetchAllPages("/tickets/ticketsByDate", { startDay, endDay }, maxRows, refresh);
+  if (swept.rows.length && swept.rows.some((r) => r.CustomerID === undefined)) {
+    const all = await fetchAllPages("/tickets/tickets", {}, 1_000_000, refresh);
+    const byId = new Map(all.rows.map((t) => [String(t.TicketID), t.CustomerID ?? null]));
+    for (const r of swept.rows) if (r.CustomerID === undefined) r.CustomerID = byId.get(String(r.TicketID)) ?? null;
+  }
+  return swept;
+}
 
 async function fetchAllPages(path: string, query: Record<string, string>, maxRows: number, refresh: boolean) {
   const key = `${path}|${JSON.stringify(query)}|${maxRows}`;
