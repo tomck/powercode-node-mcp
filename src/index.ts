@@ -3,6 +3,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
 import { endpoints, specVersion } from "./endpoints.js";
+import { stripHtml } from "./text.js";
 
 // Config comes from env vars so nothing secret lives in the client config file's args.
 const host = process.env.POWERCODE_HOST;
@@ -35,8 +36,9 @@ console.error(`powercode-mcp access level: ${yolo ? "YOLO (writes and restricted
 
 type Param = string | number | boolean | (string | number)[] | undefined;
 
-// The Powercode API takes all parameters in the query string, with arrays as `key[]=a&key[]=b`.
-async function pc(path: string, params: Record<string, Param> = {}, method = "GET", post?: (body: any) => unknown) {
+// The Powercode API takes parameters in the query string, with arrays as `key[]=a&key[]=b`.
+// Pass `json` for the endpoints documented as taking a JSON request body.
+async function pc(path: string, params: Record<string, Param> = {}, method = "GET", post?: (body: any) => unknown, json?: unknown) {
   const url = new URL(baseUrl + path);
   for (const [k, v] of Object.entries(params)) {
     if (v === undefined || v === "") continue;
@@ -44,7 +46,9 @@ async function pc(path: string, params: Record<string, Param> = {}, method = "GE
     else url.searchParams.set(k, String(v));
   }
   try {
-    const res = await fetch(url, { method, headers: { Authorization: authHeader, Accept: "application/json" } });
+    const headers: Record<string, string> = { Authorization: authHeader, Accept: "application/json" };
+    if (json !== undefined) headers["Content-Type"] = "application/json";
+    const res = await fetch(url, { method, headers, body: json === undefined ? undefined : JSON.stringify(json) });
     const text = await res.text();
     if (!res.ok) {
       return { isError: true, content: [{ type: "text" as const, text: `HTTP ${res.status} ${res.statusText}: ${text.slice(0, 2000)}` }] };
@@ -62,7 +66,7 @@ async function pc(path: string, params: Record<string, Param> = {}, method = "GE
   }
 }
 
-const server = new McpServer({ name: "powercode", version: "0.2.0" });
+const server = new McpServer({ name: "powercode", version: "0.3.0" });
 const readOnly = { readOnlyHint: true, openWorldHint: true };
 
 const customerId = z.number().int().describe("Powercode customer ID");
@@ -139,14 +143,6 @@ server.registerTool("get_services", {
 // --- Tickets & scheduling ---
 type Row = Record<string, unknown>;
 
-const stripHtml = (s: unknown) =>
-  typeof s === "string"
-    ? s.replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<")
-        .replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#0?39;/g, "'")
-        // Some bodies hold HTML that was escaped once more (&lt;br&gt;); drop the tags that decoding revealed.
-        .replace(/<\/?[a-zA-Z][^<>]*>/g, " ").replace(/\s+/g, " ").trim()
-    : s;
-
 // Whole ticket rows carry HTML bodies and repeat the description in the first log. IdleTime is in seconds.
 // ticketsByDate rows carry TicketLogs and IdleTime; tickets rows carry Created, LastActivity and GroupName instead.
 function compactTicket(t: Row, descriptionChars = 500): Row {
@@ -194,6 +190,21 @@ const pickFields = (r: Row, fields?: string[]): Row => (fields ? Object.fromEntr
 
 const compactOpt = z.boolean().optional().describe("Trimmed plain-text rows: no HTML, no log bodies, idle time in days");
 const descriptionCharsOpt = z.number().int().min(0).max(5000).optional().describe("With compact: max description characters (default 500)");
+
+// Strips HTML from every string in a ticket, including its log entries and similar tickets.
+const plainText = (v: unknown): unknown =>
+  Array.isArray(v) ? v.map(plainText)
+    : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, plainText(x)]))
+    : typeof v === "string" && /<[a-zA-Z\/!]|&[a-zA-Z#0-9]+;/.test(v) ? stripHtml(v)
+    : v;
+
+server.registerTool("get_ticket", {
+  description:
+    "Get one ticket by ID with its full log (newest entry first) and similar open tickets. HTML is stripped unless raw is true. " +
+    "A merged ticket returns the ticket it was merged into, so check TicketID in the response.",
+  inputSchema: { ticketID: z.number().int().min(1), raw: z.boolean().optional().describe("Keep the original HTML") },
+  annotations: readOnly,
+}, ({ ticketID, raw }) => pc("/tickets/ticket", { ticketID }, "GET", raw ? undefined : (body) => plainText(body)));
 
 // Resolved tickets can still carry Status "Active", so check the summary and logs before treating Status as final.
 server.registerTool("get_tickets_by_date", {
@@ -636,6 +647,23 @@ if (writesEnabled) {
     },
     annotations: update,
   }, (a) => pc("/customer/service/priceOverride", a, "PUT"));
+
+  // Tickets
+  server.registerTool("set_ticket_status", {
+    description:
+      "CHANGES PRODUCTION TICKETS. Set the status of up to 500 tickets in one call. Show the user the ticket IDs and the new status, " +
+      "and get their confirmation first. Each changed ticket gets a log entry, recorded as made by the system when using an API key. " +
+      "If any ID is unknown, nothing is changed.",
+    inputSchema: {
+      ticketIDs: z.array(z.number().int().min(1)).min(1).max(500),
+      status: z.string().min(1).describe("Status ID or name: Active, Waiting, Resolved, Closed, or a custom status"),
+    },
+    annotations: destructive,
+  }, async ({ ticketIDs, status }) => {
+    const result = await pc("/tickets/ticketStatus", {}, "PATCH", undefined, { ticketIDs, status });
+    sweepCache.clear(); // cached rows would still show the old status
+    return result;
+  });
 
   // Tags and call logs
   server.registerTool("add_customer_tags", {

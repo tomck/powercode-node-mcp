@@ -1,205 +1,9 @@
-// Generated from the server's /docs/openapi.json (Powercode UAPI V26.10.05). GET endpoints only.
+// Generated from the server's /docs/openapi.json (Powercode UAPI V26.12.18). GET endpoints only.
 // Entries with `restricted` are callable through call_api only with POWERCODE_YOLO=YOLO.
 export interface EndpointParam { name: string; type: "string" | "number" | "boolean" | "array"; required: boolean; description: string }
 export interface Endpoint { path: string; summary: string; params: EndpointParam[]; restricted?: string }
-export const specVersion = "V26.10.05";
+export const specVersion = "V26.12.18";
 export const endpoints: Endpoint[] = [
-  {
-    "path": "/ai/explainAlert",
-    "summary": "Explain an equipment's current state and recent event log in plain language, with recommended next steps.",
-    "params": [
-      {
-        "name": "equipmentID",
-        "type": "number",
-        "required": true,
-        "description": ""
-      }
-    ],
-    "restricted": "AI endpoint: sends ticket or report content to the configured AI provider"
-  },
-  {
-    "path": "/ai/feedback",
-    "summary": "Record optional, non-blocking feedback (rating and/or edit-delta) for one AI call.",
-    "params": [
-      {
-        "name": "usageLogId",
-        "type": "number",
-        "required": true,
-        "description": ""
-      },
-      {
-        "name": "rating",
-        "type": "string",
-        "required": false,
-        "description": ""
-      },
-      {
-        "name": "generatedText",
-        "type": "string",
-        "required": false,
-        "description": ""
-      },
-      {
-        "name": "finalText",
-        "type": "string",
-        "required": false,
-        "description": ""
-      },
-      {
-        "name": "comment",
-        "type": "string",
-        "required": false,
-        "description": ""
-      }
-    ],
-    "restricted": "AI endpoint: sends ticket or report content to the configured AI provider"
-  },
-  {
-    "path": "/ai/geminiModels",
-    "summary": "List Gemini models supporting generateContent for an API key.",
-    "params": [
-      {
-        "name": "geminiApiKey",
-        "type": "string",
-        "required": false,
-        "description": ""
-      }
-    ],
-    "restricted": "AI endpoint: sends ticket or report content to the configured AI provider"
-  },
-  {
-    "path": "/ai/improveText",
-    "summary": "Rewrite the contents of a rich-text editor (and optional subject) for a chosen action.",
-    "params": [
-      {
-        "name": "action",
-        "type": "string",
-        "required": true,
-        "description": ""
-      },
-      {
-        "name": "content",
-        "type": "string",
-        "required": true,
-        "description": ""
-      },
-      {
-        "name": "subject",
-        "type": "string",
-        "required": false,
-        "description": ""
-      },
-      {
-        "name": "language",
-        "type": "string",
-        "required": false,
-        "description": ""
-      },
-      {
-        "name": "format",
-        "type": "string",
-        "required": false,
-        "description": ""
-      }
-    ],
-    "restricted": "AI endpoint: sends ticket or report content to the configured AI provider"
-  },
-  {
-    "path": "/ai/providerModels",
-    "summary": "List currently available chat models for an AI provider.",
-    "params": [
-      {
-        "name": "provider",
-        "type": "string",
-        "required": true,
-        "description": ""
-      },
-      {
-        "name": "apiKey",
-        "type": "string",
-        "required": false,
-        "description": ""
-      }
-    ],
-    "restricted": "AI endpoint: sends ticket or report content to the configured AI provider"
-  },
-  {
-    "path": "/ai/reportGenerate",
-    "summary": "Generate a custom report (SQL + results) from a natural-language prompt, grounded in the live schema and existing reports.",
-    "params": [
-      {
-        "name": "prompt",
-        "type": "string",
-        "required": true,
-        "description": "Plain-English report request"
-      },
-      {
-        "name": "baseSql",
-        "type": "string",
-        "required": false,
-        "description": ""
-      },
-      {
-        "name": "buildingBlockIds",
-        "type": "array",
-        "required": false,
-        "description": "CustomReportIDs to compose as CTE building blocks"
-      }
-    ],
-    "restricted": "AI endpoint: sends ticket or report content to the configured AI provider"
-  },
-  {
-    "path": "/ai/reportRun",
-    "summary": "Validate and run a read-only report query (manual SQL edits / re-runs from the AI report builder). No AI call.",
-    "params": [
-      {
-        "name": "sql",
-        "type": "string",
-        "required": true,
-        "description": ""
-      }
-    ],
-    "restricted": "AI endpoint: sends ticket or report content to the configured AI provider"
-  },
-  {
-    "path": "/ai/ticketNextSteps",
-    "summary": "Produce a bulleted list of concrete next actions for a support agent on this ticket.",
-    "params": [
-      {
-        "name": "ticketID",
-        "type": "number",
-        "required": true,
-        "description": ""
-      }
-    ],
-    "restricted": "AI endpoint: sends ticket or report content to the configured AI provider"
-  },
-  {
-    "path": "/ai/ticketSuggestReply",
-    "summary": "Draft a customer-facing reply for a TroubleTicket using the calling user's AI provider.",
-    "params": [
-      {
-        "name": "ticketID",
-        "type": "number",
-        "required": true,
-        "description": ""
-      }
-    ],
-    "restricted": "AI endpoint: sends ticket or report content to the configured AI provider"
-  },
-  {
-    "path": "/ai/ticketSummarize",
-    "summary": "Generate an AI-generated summary of a TroubleTicket using the calling user's configured provider.",
-    "params": [
-      {
-        "name": "ticketID",
-        "type": "number",
-        "required": true,
-        "description": "TicketID to summarize"
-      }
-    ],
-    "restricted": "AI endpoint: sends ticket or report content to the configured AI provider"
-  },
   {
     "path": "/configure/allWebHookDestinations",
     "summary": "Get all WebHook Destinations",
@@ -268,9 +72,9 @@ export const endpoints: Endpoint[] = [
       },
       {
         "name": "accountTypeId",
-        "type": "string",
+        "type": "number",
         "required": false,
-        "description": ""
+        "description": "Account Type ID (optional, defaults to all)"
       }
     ]
   },
@@ -292,9 +96,9 @@ export const endpoints: Endpoint[] = [
       },
       {
         "name": "headerId",
-        "type": "string",
+        "type": "number",
         "required": false,
-        "description": ""
+        "description": "Header ID to filter by specific section (0 = fields without a section, NULL = all fields)"
       }
     ]
   },
@@ -309,9 +113,9 @@ export const endpoints: Endpoint[] = [
     "params": [
       {
         "name": "ID",
-        "type": "string",
+        "type": "number",
         "required": false,
-        "description": ""
+        "description": "ID of the holiday to get (omit to get all)"
       }
     ]
   },
@@ -339,9 +143,9 @@ export const endpoints: Endpoint[] = [
     "params": [
       {
         "name": "blacklistID",
-        "type": "string",
+        "type": "number",
         "required": false,
-        "description": ""
+        "description": "ID of the Blacklist Entry to get (omit to list all)"
       }
     ]
   },
@@ -376,9 +180,9 @@ export const endpoints: Endpoint[] = [
     "params": [
       {
         "name": "destinationID",
-        "type": "string",
+        "type": "number",
         "required": false,
-        "description": ""
+        "description": "ID of the WebHook Destination to get (omit to list all)"
       }
     ]
   },
@@ -557,9 +361,9 @@ export const endpoints: Endpoint[] = [
       },
       {
         "name": "pending",
-        "type": "string",
+        "type": "number",
         "required": false,
-        "description": ""
+        "description": "Filter by pending status (0 for signed, 1 for pending)"
       }
     ]
   },
@@ -592,21 +396,21 @@ export const endpoints: Endpoint[] = [
       },
       {
         "name": "equipment_id",
-        "type": "string",
+        "type": "number",
         "required": false,
-        "description": ""
+        "description": "Filter by equipment ID (includes children via ParentChild)"
       },
       {
         "name": "ip_range",
         "type": "string",
         "required": false,
-        "description": ""
+        "description": "Filter by CIDR (e.g. \"172.31.8.0/24\")"
       },
       {
         "name": "status",
         "type": "string",
         "required": false,
-        "description": ""
+        "description": "Filter by customer status (e.g. \"Active\")"
       }
     ]
   },
@@ -696,7 +500,7 @@ export const endpoints: Endpoint[] = [
         "name": "query",
         "type": "string",
         "required": true,
-        "description": ""
+        "description": "Search query (name or phone number)"
       }
     ]
   },
@@ -791,6 +595,30 @@ export const endpoints: Endpoint[] = [
     ]
   },
   {
+    "path": "/equipment/deviceType/deviceType",
+    "summary": "List device types, or get one",
+    "params": [
+      {
+        "name": "deviceTypeId",
+        "type": "number",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "deviceCategoryId",
+        "type": "number",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "monitoringToolId",
+        "type": "number",
+        "required": false,
+        "description": ""
+      }
+    ]
+  },
+  {
     "path": "/equipment/dhcpLogs",
     "summary": "Get DHCP logs by IP address and RMU ID",
     "params": [
@@ -844,20 +672,38 @@ export const endpoints: Endpoint[] = [
     "params": []
   },
   {
+    "path": "/equipment/snmpInterfacesCsv",
+    "summary": "Export every SNMP interface of a fiber hub switch / stack to CSV",
+    "params": [
+      {
+        "name": "equipmentID",
+        "type": "number",
+        "required": true,
+        "description": "Equipment ID of the polled switch / stack"
+      },
+      {
+        "name": "includeLogical",
+        "type": "number",
+        "required": false,
+        "description": "1 to also export logical units (e.g. ge-0/0/1.0)"
+      }
+    ]
+  },
+  {
     "path": "/equipment/trangoAction",
-    "summary": "Update rack and tray for switch equipment",
+    "summary": "Restart a Trango device or check its restart or firmware status",
     "params": [
       {
         "name": "action",
         "type": "string",
         "required": true,
-        "description": "Action"
+        "description": "restart starts a restart. restart_status and firmware_status return the progress; firmware_status also saves the returned message as the device firmware status "
       },
       {
         "name": "deviceId",
-        "type": "string",
+        "type": "number",
         "required": true,
-        "description": ""
+        "description": "Equipment ID of the Trango device. The device must have a Trango NID."
       }
     ],
     "restricted": "Trango endpoints; trangoAction mutates through GET"
@@ -898,9 +744,9 @@ export const endpoints: Endpoint[] = [
     "params": [
       {
         "name": "month",
-        "type": "string",
+        "type": "number",
         "required": false,
-        "description": ""
+        "description": "Month number (1-12)"
       }
     ]
   },
@@ -930,13 +776,19 @@ export const endpoints: Endpoint[] = [
   },
   {
     "path": "/inventory/items",
-    "summary": "Get items from inventory",
+    "summary": "Get items (physical stock units) from inventory",
     "params": [
       {
         "name": "itemID",
         "type": "number",
         "required": false,
         "description": "Item unique ID"
+      },
+      {
+        "name": "deleted",
+        "type": "number",
+        "required": false,
+        "description": "1 lists deleted items instead of current ones; with itemID, it lets a deleted item be found too. Defaults to 0."
       }
     ]
   },
@@ -1021,7 +873,7 @@ export const endpoints: Endpoint[] = [
   },
   {
     "path": "/items/customerGroups",
-    "summary": "Get customer groups",
+    "summary": "Get one customer group, or all of them",
     "params": [
       {
         "name": "groupID",
@@ -1043,6 +895,18 @@ export const endpoints: Endpoint[] = [
       }
     ],
     "restricted": "device configuration files often hold credentials"
+  },
+  {
+    "path": "/items/deviceTypeDevices",
+    "summary": "Get the equipment of one device type",
+    "params": [
+      {
+        "name": "deviceTypeId",
+        "type": "number",
+        "required": true,
+        "description": "ID of the Device Type"
+      }
+    ]
   },
   {
     "path": "/items/serviceArea",
@@ -1070,6 +934,24 @@ export const endpoints: Endpoint[] = [
     "restricted": "Trango device software"
   },
   {
+    "path": "/network/addressRange/addressRange",
+    "summary": "List a BMU's IP address ranges, or get one range",
+    "params": [
+      {
+        "name": "addressRangeId",
+        "type": "number",
+        "required": false,
+        "description": ""
+      },
+      {
+        "name": "bmuId",
+        "type": "number",
+        "required": false,
+        "description": ""
+      }
+    ]
+  },
+  {
     "path": "/network/inventory",
     "summary": "Get network associated inventory",
     "params": [
@@ -1093,25 +975,25 @@ export const endpoints: Endpoint[] = [
   },
   {
     "path": "/powercode/configValue",
-    "summary": "Get a configuration value",
+    "summary": "Get an allowlisted internal UI configuration value",
     "params": [
       {
         "name": "name",
         "type": "string",
         "required": true,
-        "description": "Configuration name"
+        "description": "Allowlisted configuration name"
       },
       {
         "name": "group",
         "type": "string",
         "required": false,
-        "description": "Configuration group"
+        "description": "Required only for User SAML keys"
       },
       {
         "name": "default",
         "type": "string",
         "required": false,
-        "description": "Default value if not found"
+        "description": "Fallback value if not found. SAML reads return this value without storage changes."
       }
     ],
     "restricted": "system configuration values and license"
@@ -1252,25 +1134,25 @@ export const endpoints: Endpoint[] = [
         "name": "startDay",
         "type": "string",
         "required": false,
-        "description": ""
+        "description": "Start day (Y-m-d format, defaults to today)"
       },
       {
         "name": "endDay",
         "type": "string",
         "required": false,
-        "description": ""
+        "description": "End day (Y-m-d format)"
       },
       {
         "name": "_page",
-        "type": "string",
+        "type": "number",
         "required": false,
-        "description": ""
+        "description": "Page number (starts at 1)"
       },
       {
         "name": "_pageSize",
-        "type": "string",
+        "type": "number",
         "required": false,
-        "description": ""
+        "description": "Results per page (max 100)"
       }
     ]
   },
@@ -1396,32 +1278,6 @@ export const endpoints: Endpoint[] = [
     "restricted": "server definitions can carry shared secrets"
   },
   {
-    "path": "/servers/syncCanopyRadiusServer",
-    "summary": "Synchronize a canopy RADIUS server",
-    "params": [
-      {
-        "name": "canopyRadiusID",
-        "type": "number",
-        "required": true,
-        "description": "Canopy RADIUS server ID"
-      }
-    ],
-    "restricted": "acts through GET: synchronizes a server"
-  },
-  {
-    "path": "/servers/syncRadiusServer",
-    "summary": "Synchronize a RADIUS server",
-    "params": [
-      {
-        "name": "radiusServerID",
-        "type": "number",
-        "required": true,
-        "description": "RADIUS server ID"
-      }
-    ],
-    "restricted": "acts through GET: synchronizes a server"
-  },
-  {
     "path": "/services/service",
     "summary": "Get a single service by ID, or list all services (paginated)",
     "params": [
@@ -1446,37 +1302,6 @@ export const endpoints: Endpoint[] = [
     ]
   },
   {
-    "path": "/signContract",
-    "summary": "Sign the contract specified by the ContractTemplateID field",
-    "params": [
-      {
-        "name": "ContractTemplateID",
-        "type": "number",
-        "required": true,
-        "description": "ID of the contract template to be signed"
-      },
-      {
-        "name": "PrintedName",
-        "type": "string",
-        "required": true,
-        "description": "Name of the person signing the contract"
-      },
-      {
-        "name": "SignatureImage",
-        "type": "string",
-        "required": true,
-        "description": ""
-      },
-      {
-        "name": "UserAgentString",
-        "type": "string",
-        "required": true,
-        "description": "Information about the user's device for verification"
-      }
-    ],
-    "restricted": "acts through GET: signs a contract"
-  },
-  {
     "path": "/sp",
     "summary": "SAML Service Provider endpoint for SSO metadata, assertion consumer, and logout",
     "params": [
@@ -1490,7 +1315,7 @@ export const endpoints: Endpoint[] = [
         "name": "idp",
         "type": "string",
         "required": false,
-        "description": ""
+        "description": "Identity provider ID (default: 1)"
       },
       {
         "name": "acs",
@@ -1514,32 +1339,6 @@ export const endpoints: Endpoint[] = [
     "restricted": "customer-portal endpoint acting as a subscriber; some mutate through GET"
   },
   {
-    "path": "/subscriber/appointments/cancelAppointment",
-    "summary": "Cancels an appointment",
-    "params": [
-      {
-        "name": "id",
-        "type": "number",
-        "required": true,
-        "description": ""
-      }
-    ],
-    "restricted": "customer-portal endpoint acting as a subscriber; some mutate through GET"
-  },
-  {
-    "path": "/subscriber/appointments/rescheduleAppointment",
-    "summary": "Reschedules an appointment",
-    "params": [
-      {
-        "name": "id",
-        "type": "number",
-        "required": true,
-        "description": ""
-      }
-    ],
-    "restricted": "customer-portal endpoint acting as a subscriber; some mutate through GET"
-  },
-  {
     "path": "/subscriber/branding/branding",
     "summary": "Gets branding information for the app such as logos, color schemes, company information, etc.",
     "params": [],
@@ -1552,37 +1351,6 @@ export const endpoints: Endpoint[] = [
     "restricted": "customer-portal endpoint acting as a subscriber; some mutate through GET"
   },
   {
-    "path": "/subscriber/contracts/signContract",
-    "summary": "Sign the contract specified by the ContractTemplateID field",
-    "params": [
-      {
-        "name": "contractTemplateID",
-        "type": "number",
-        "required": true,
-        "description": ""
-      },
-      {
-        "name": "printedName",
-        "type": "string",
-        "required": true,
-        "description": ""
-      },
-      {
-        "name": "signatureImage",
-        "type": "string",
-        "required": true,
-        "description": ""
-      },
-      {
-        "name": "userAgentString",
-        "type": "string",
-        "required": true,
-        "description": ""
-      }
-    ],
-    "restricted": "customer-portal endpoint acting as a subscriber; some mutate through GET"
-  },
-  {
     "path": "/subscriber/invoices/invoicePDF",
     "summary": "Gets a PDF invoice for the invoice specified by ID",
     "params": [
@@ -1590,13 +1358,13 @@ export const endpoints: Endpoint[] = [
         "name": "id",
         "type": "number",
         "required": true,
-        "description": ""
+        "description": "Billing document ID of the invoice to retrieve as PDF"
       },
       {
         "name": "invoiceID",
         "type": "number",
         "required": false,
-        "description": ""
+        "description": "Invoice ID used in the downloaded filename (cosmetic only)"
       }
     ],
     "restricted": "customer-portal endpoint acting as a subscriber; some mutate through GET"
@@ -1605,85 +1373,6 @@ export const endpoints: Endpoint[] = [
     "path": "/subscriber/invoices/invoices",
     "summary": "Gets a list of invoices for the current customer",
     "params": [],
-    "restricted": "customer-portal endpoint acting as a subscriber; some mutate through GET"
-  },
-  {
-    "path": "/subscriber/payments/addNewCreditCard",
-    "summary": "Add new credit card to customer account for future payments",
-    "params": [
-      {
-        "name": "cardName",
-        "type": "string",
-        "required": true,
-        "description": ""
-      },
-      {
-        "name": "cardNumber",
-        "type": "string",
-        "required": true,
-        "description": ""
-      },
-      {
-        "name": "expMonth",
-        "type": "string",
-        "required": true,
-        "description": ""
-      },
-      {
-        "name": "expYear",
-        "type": "string",
-        "required": true,
-        "description": ""
-      },
-      {
-        "name": "cardType",
-        "type": "string",
-        "required": true,
-        "description": ""
-      },
-      {
-        "name": "automatic",
-        "type": "number",
-        "required": true,
-        "description": ""
-      },
-      {
-        "name": "cvc",
-        "type": "string",
-        "required": true,
-        "description": ""
-      },
-      {
-        "name": "address",
-        "type": "string",
-        "required": true,
-        "description": ""
-      },
-      {
-        "name": "city",
-        "type": "string",
-        "required": true,
-        "description": ""
-      },
-      {
-        "name": "state",
-        "type": "string",
-        "required": true,
-        "description": ""
-      },
-      {
-        "name": "zip",
-        "type": "string",
-        "required": true,
-        "description": ""
-      },
-      {
-        "name": "country",
-        "type": "string",
-        "required": true,
-        "description": ""
-      }
-    ],
     "restricted": "customer-portal endpoint acting as a subscriber; some mutate through GET"
   },
   {
@@ -1706,44 +1395,25 @@ export const endpoints: Endpoint[] = [
         "name": "usageRange",
         "type": "string",
         "required": true,
-        "description": ""
+        "description": "Time frame for the usage data"
       },
       {
         "name": "granularity",
         "type": "string",
         "required": true,
-        "description": ""
+        "description": "Grouping of the request (daily or monthly)"
       },
       {
         "name": "units",
         "type": "string",
         "required": false,
-        "description": ""
+        "description": "Units for the response values (default: B)"
       },
       {
         "name": "rounding",
         "type": "number",
         "required": false,
-        "description": ""
-      }
-    ],
-    "restricted": "customer-portal endpoint acting as a subscriber; some mutate through GET"
-  },
-  {
-    "path": "/subscriber/tickets/createTicket",
-    "summary": "Creates a support ticket for a customer",
-    "params": [
-      {
-        "name": "ticketSummary",
-        "type": "string",
-        "required": true,
-        "description": ""
-      },
-      {
-        "name": "ticketDescription",
-        "type": "string",
-        "required": true,
-        "description": ""
+        "description": "Number of decimal digits to round values to (default: 0)"
       }
     ],
     "restricted": "customer-portal endpoint acting as a subscriber; some mutate through GET"
@@ -1779,13 +1449,13 @@ export const endpoints: Endpoint[] = [
         "name": "type",
         "type": "string",
         "required": true,
-        "description": ""
+        "description": "Type of service area to retrieve ('country' or 'state')"
       },
       {
         "name": "country",
         "type": "string",
         "required": false,
-        "description": ""
+        "description": "Country code (required when type=state with default=true)"
       },
       {
         "name": "default",
@@ -1801,6 +1471,18 @@ export const endpoints: Endpoint[] = [
     "params": []
   },
   {
+    "path": "/tickets/ticket",
+    "summary": "Get one ticket by ID, with its log",
+    "params": [
+      {
+        "name": "ticketID",
+        "type": "number",
+        "required": true,
+        "description": "Ticket ID"
+      }
+    ]
+  },
+  {
     "path": "/tickets/tickets",
     "summary": "Get tickets with optional filters for status, responsible user, and date ranges",
     "params": [
@@ -1808,7 +1490,7 @@ export const endpoints: Endpoint[] = [
         "name": "status",
         "type": "string",
         "required": false,
-        "description": ""
+        "description": "Comma-separated status descriptions (e.g. 'Active,Waiting,Resolved')"
       },
       {
         "name": "responsibleUser",
@@ -1820,31 +1502,31 @@ export const endpoints: Endpoint[] = [
         "name": "updatedSince",
         "type": "string",
         "required": false,
-        "description": ""
+        "description": "Tickets with log activity at or after this time. YYYY-MM-DD HH:MM:SS or YYYY-MM-DD, server time zone."
       },
       {
         "name": "createdSince",
         "type": "string",
         "required": false,
-        "description": ""
+        "description": "Tickets created at or after this time. YYYY-MM-DD HH:MM:SS or YYYY-MM-DD, server time zone."
       },
       {
         "name": "_orderBy",
         "type": "string",
         "required": false,
-        "description": ""
+        "description": "Column and direction, for example 'TicketID DESC'. Columns: TicketID, Summary, Status, Agent, Priority, Timestamp, IdleTime."
       },
       {
         "name": "_page",
-        "type": "string",
+        "type": "number",
         "required": false,
-        "description": ""
+        "description": "Page number (starts at 1)"
       },
       {
         "name": "_pageSize",
-        "type": "string",
+        "type": "number",
         "required": false,
-        "description": ""
+        "description": "Results per page, 1 to 100. Larger values are reduced to 100."
       }
     ]
   },
@@ -1856,31 +1538,31 @@ export const endpoints: Endpoint[] = [
         "name": "startDay",
         "type": "string",
         "required": false,
-        "description": ""
+        "description": "First day, YYYY-MM-DD. Defaults to today."
       },
       {
         "name": "endDay",
         "type": "string",
         "required": false,
-        "description": ""
+        "description": "Last day, included, YYYY-MM-DD. Defaults to today."
       },
       {
         "name": "_orderBy",
         "type": "string",
         "required": false,
-        "description": ""
+        "description": "Column and direction (e.g. 'TicketID DESC')"
       },
       {
         "name": "_page",
         "type": "number",
         "required": false,
-        "description": "Page number"
+        "description": "Page number (starts at 1)"
       },
       {
         "name": "_pageSize",
         "type": "number",
         "required": false,
-        "description": "Results per page"
+        "description": "Results per page, 1 to 100. Larger values are reduced to 100."
       }
     ]
   },
@@ -1905,9 +1587,9 @@ export const endpoints: Endpoint[] = [
     "params": [
       {
         "name": "webUserId",
-        "type": "string",
+        "type": "number",
         "required": false,
-        "description": ""
+        "description": "WebUser ID to retrieve (API auth only; omit to get all users)"
       }
     ],
     "restricted": "single-user detail carries Google2faSecret, SquareToken, MapToken, CalendarKey"
@@ -1920,7 +1602,7 @@ export const endpoints: Endpoint[] = [
         "name": "status",
         "type": "string",
         "required": false,
-        "description": ""
+        "description": "Filter by status (e.g. 'Active', 'Not Active')"
       }
     ]
   },
